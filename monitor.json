@@ -1,1 +1,5 @@
-{ "enabled": false, "url": "", "updatedAt": "2026-12-03T22:00:00Z" }
+{
+    "enabled":  true,
+    "url":  "https://raw.githubusercontent.com/adama03C/errorwatch-link/main",
+    "updatedAt":  "2026-12-03T22:01:32Z"
+}
