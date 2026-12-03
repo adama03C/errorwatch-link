@@ -125,7 +125,7 @@
 
     <p><a class="button" id="open" href="https://errorwatch.alwaysdata.net">Ouvrir la console</a></p>
 
-    <p class="url">Lien permanent — instance auto-hébergée<br><code id="target">https://errorwatch.alwaysdata.net</code></p>
+    <p class="url">Lien permanent — hébergement permanent<br><code id="target">https://errorwatch.alwaysdata.net</code></p>
   </main>
 
 <script>
@@ -157,7 +157,7 @@
     done = true;
     statusEl.className = 'status offline';
     statusEl.textContent = 'Instance momentanément hors ligne';
-    hintEl.textContent = 'Le serveur local est peut-être arrêté. Réessayez dans un instant.';
+    hintEl.textContent = "L'hébergement est momentanément indisponible. Réessayez dans un instant.";
   }
 
   var controller = window.AbortController ? new AbortController() : null;
