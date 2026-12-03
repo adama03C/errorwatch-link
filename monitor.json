@@ -1,1 +1,5 @@
-{ "enabled": false, "url": "", "updatedAt": "2026-12-03T22:02:39Z" }
+{
+    "enabled":  true,
+    "url":  "https://errorwatch.alwaysdata.net",
+    "updatedAt":  "2026-12-03T23:20:55Z"
+}
