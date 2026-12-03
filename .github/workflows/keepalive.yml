@@ -17,7 +17,7 @@ jobs:
       - name: Lire la configuration
         id: config
         run: |
-          raw="$(curl -fsSL --max-time 20 "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/monitor.json" || echo '{}')"
+          raw="$(curl -fsSL --max-time 20 "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/monitor.json?t=$(date +%s)" || echo '{}')"
           enabled="$(printf '%s' "$raw" | jq -r '.enabled // false')"
           url="$(printf '%s' "$raw" | jq -r '.url // ""')"
           echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
