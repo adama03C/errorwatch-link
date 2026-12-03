@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ErrorWatch — suivi d'erreurs</title>
+<meta name="description" content="ErrorWatch, console de suivi d'erreurs multi-niveaux (navigateur, API, base de données, worker). Nuit de l'Info — Campus La Futaie.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f17'/%3E%3Cpath d='M10 34h10l5-14 9 28 6-18 4 10h10' fill='none' stroke='%236366f1' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #080b12;
+    --panel: #0f1522;
+    --border: rgba(148, 163, 184, 0.16);
+    --text: #e8eef9;
+    --muted: #8b9bb4;
+    --accent: #6d72ff;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background:
+      radial-gradient(900px 500px at 50% -10%, rgba(109, 114, 255, 0.18), transparent 65%),
+      var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  .card {
+    width: min(560px, 100%);
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent), var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 34px 30px 30px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    text-align: center;
+  }
+  .mark {
+    width: 58px; height: 58px;
+    margin: 0 auto 18px;
+    display: grid; place-items: center;
+    border-radius: 16px;
+    background: rgba(109, 114, 255, 0.14);
+    border: 1px solid rgba(109, 114, 255, 0.35);
+    color: #a5b4fc;
+  }
+  .mark svg { width: 32px; height: 32px; }
+  h1 { font-size: 26px; letter-spacing: -0.02em; margin: 0 0 4px; }
+  .sub { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+    border: 1px solid var(--border);
+    background: rgba(148, 163, 184, 0.08);
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .status::before {
+    content: "";
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .status.online { color: #a7f3d0; border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.1); }
+  .status.offline { color: #fecaca; border-color: rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.1); }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 650;
+    font-size: 14.5px;
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgba(109, 114, 255, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .button:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(109, 114, 255, 0.45); }
+  .hint { margin: 16px 0 0; color: var(--muted); font-size: 13px; }
+  .url {
+    margin: 20px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    color: #63718a;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: #9aa7bd;
+    word-break: break-all;
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none"><path d="M3 17h6l3-9 5 17 4-11 2.5 6H29" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <h1>ErrorWatch</h1>
+    <p class="sub">Erreurs multi-niveaux, une seule console — Nuit de l'Info</p>
+
+    <div id="status" class="status" role="status" aria-live="polite">Vérification de l'instance…</div>
+
+    <p class="hint" id="hint">Vous allez être redirigé vers la console.</p>
+
+    <p><a class="button" id="open" href="https://cognitive-workshops-invalid-sanyo.trycloudflare.com">Ouvrir la console</a></p>
+
+    <p class="url">Lien permanent — instance auto-hébergée<br><code id="target">https://cognitive-workshops-invalid-sanyo.trycloudflare.com</code></p>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+
+  var target = 'https://cognitive-workshops-invalid-sanyo.trycloudflare.com';
+  var statusEl = document.getElementById('status');
+  var hintEl = document.getElementById('hint');
+  var openEl = document.getElementById('open');
+  var targetEl = document.getElementById('target');
+
+  openEl.setAttribute('href', target);
+  targetEl.textContent = target;
+
+  var done = false;
+
+  function online() {
+    if (done) return;
+    done = true;
+    statusEl.className = 'status online';
+    statusEl.textContent = 'Instance en ligne';
+    hintEl.textContent = 'Redirection automatique…';
+    window.setTimeout(function () { window.location.replace(target); }, 1400);
+  }
+
+  function offline() {
+    if (done) return;
+    done = true;
+    statusEl.className = 'status offline';
+    statusEl.textContent = 'Instance momentanément hors ligne';
+    hintEl.textContent = 'Le serveur local est peut-être arrêté. Réessayez dans un instant.';
+  }
+
+  var controller = window.AbortController ? new AbortController() : null;
+  var timer = window.setTimeout(function () {
+    if (controller) controller.abort();
+    offline();
+  }, 9000);
+
+  fetch(target + '/healthz', controller ? { cache: 'no-store', signal: controller.signal } : { cache: 'no-store' })
+    .then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    })
+    .then(function (payload) {
+      window.clearTimeout(timer);
+      if (payload && payload.ok) online(); else offline();
+    })
+    .catch(function () {
+      window.clearTimeout(timer);
+      offline();
+    });
+})();
+</script>
+</body>
+</html>
